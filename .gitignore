@@ -9,3 +9,5 @@ __pycache__/
 .vscode/
 .idea/
 Thumbs.db
+.env.*
+!.env.example

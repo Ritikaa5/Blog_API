@@ -3,16 +3,24 @@ from sqlalchemy import Column, Integer, String, Text
 from database import Base
 
 
-# Blog table define karna
+# Existing Blog table
 class Blog(Base):
-    # Database mein table ka naam
     __tablename__ = "blogs"
 
-    # Har blog ki unique ID
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String)
+    content = Column(Text)
+
+
+# New User table
+class User(Base):
+    __tablename__ = "users"
+
+    # Unique ID for every user
     id = Column(Integer, primary_key=True, index=True)
 
-    # Blog ka title store hoga
-    title = Column(String)
+    # Unique username for login
+    username = Column(String, unique=True, index=True, nullable=False)
 
-    # Blog ka content store hoga
-    content = Column(Text)
+    # Store hashed password instead of plain password
+    hashed_password = Column(String, nullable=False)

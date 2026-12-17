@@ -1,119 +1,136 @@
-# Blog API - FastAPI & PostgreSQL
+# Blog API – FastAPI & PostgreSQL
 
-A RESTful backend API for managing blog posts and user
-authentication, built using FastAPI, PostgreSQL, and
-SQLAlchemy.
+A RESTful Blog API built using FastAPI, PostgreSQL and SQLAlchemy, featuring secure user registration, bcrypt password hashing, JWT authentication and protected CRUD operations.
 
 ## Features
 
 - User registration and login
-- JWT-based authentication
-- Password hashing
-- Create, Read, Update and Delete (CRUD) operations
-- Blog post search and pagination
+- bcrypt password hashing
+- JWT authentication with 30-minute token expiration
+- Create, read, update and delete blogs
+- Authentication-protected write operations
+- Pagination and keyword-based search
 - API rate limiting
-- Request validation using Pydantic
-- Interactive API documentation using Swagger UI
+- Pydantic data validation
+- Environment-based credential configuration
+- Interactive Swagger API documentation
 
 ## Tech Stack
 
-- Language: Python
-- Framework: FastAPI
-- Database: PostgreSQL
-- ORM: SQLAlchemy
-- Authentication: JWT and OAuth2
-- Data Validation: Pydantic
-- Server: Uvicorn
-- Version Control: Git and GitHub
+- Python
+- FastAPI
+- PostgreSQL
+- SQLAlchemy
+- Pydantic
+- bcrypt
+- JWT
+- SlowAPI
+- Uvicorn
+- Git and GitHub
 
-## Project Structure
+## API Endpoints
 
-Blog_API/
-├── main.py          # API endpoints and application logic
-├── auth.py          # Authentication and JWT handling
-├── database.py      # Database connection
-├── models.py        # SQLAlchemy database models
-├── schemas.py       # Pydantic validation schemas
-├── .gitignore
-└── README.md
+| Method | Endpoint | Authentication |
+|---|---|---|
+| POST | /register | No |
+| POST | /login | No |
+| POST | /blogs | Yes |
+| GET | /blogs | No |
+| GET | /blogs/{id} | No |
+| PUT | /blogs/{id} | Yes |
+| DELETE | /blogs/{id} | Yes |
 
-## Application Workflow
+## Installation
 
-1. The client sends an HTTP request to the FastAPI server.
-2. Pydantic validates the incoming request data.
-3. JWT authentication verifies protected requests.
-4. SQLAlchemy interacts with the PostgreSQL database.
-5. The API returns a structured JSON response.
-
-## Getting Started
-
-### 1. Clone the repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/Ritikaa5/Blog_API.git
 cd Blog_API
 ```
 
-### 2. Create a virtual environment
+Create a virtual environment:
 
-```bash
-python -m venv venv
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-Activate it on Windows:
+Install dependencies:
 
 ```bash
-venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-### 3. Install dependencies
+Create a PostgreSQL database named `blogdb`.
 
-Install the required Python packages, including FastAPI,
-Uvicorn, SQLAlchemy, PostgreSQL driver, and authentication
-dependencies.
+Configure environment variables in PowerShell:
 
-### 4. Configure PostgreSQL
+```powershell
+$pw = Read-Host "PostgreSQL password" -AsSecureString
+$encoded = [uri]::EscapeDataString([System.Net.NetworkCredential]::new("", $pw).Password)
+$env:DATABASE_URL = "postgresql://postgres:${encoded}@localhost:5432/blogdb"
+$env:JWT_SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
+```
 
-Create a PostgreSQL database and configure the database
-connection in database.py.
-
-Keep database credentials and JWT secrets private.
-
-### 5. Run the application
+Start the server:
 
 ```bash
-uvicorn main:app --reload
+python -m uvicorn main:app --reload
 ```
 
 ## API Documentation
 
-Swagger UI:
-http://127.0.0.1:8000/docs
+Swagger UI: http://127.0.0.1:8000/docs
 
-ReDoc:
-http://127.0.0.1:8000/redoc
+## Project Structure
 
-## Key Learnings
+```text
+Blog_API/
+├── main.py
+├── auth.py
+├── database.py
+├── models.py
+├── schemas.py
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
 
-- REST API development
-- Backend application architecture
-- Database integration using ORM
-- Authentication and authorization
-- Request and response validation
-- API testing and debugging
+## Authentication Workflow
+
+1. Register a new user.
+2. Hash the password using bcrypt.
+3. Store the hashed password in PostgreSQL.
+4. Verify credentials during login.
+5. Generate a JWT access token.
+6. Validate the token before allowing protected operations.
+
+## Testing
+
+The following scenarios were manually verified:
+
+- Successful user registration
+- Successful login
+- Rejection of incorrect passwords
+- Authenticated blog creation
+- Rejection of unauthenticated requests
+- bcrypt password hash storage
+- PostgreSQL connection using environment variables
 
 ## Future Improvements
 
-- Docker containerization
-- Automated API testing
+- Blog ownership-based authorization
 - Role-based access control
+- Automated API testing
+- Docker containerization
 - Cloud deployment
 - CI/CD pipeline integration
 
 ## Author
 
-Ritika Singh Rajput
+**Ritika Singh Rajput**
 
-B.Tech - Data Science
+B.Tech – Data Science
 
 GitHub: https://github.com/Ritikaa5
